@@ -1,0 +1,20 @@
+# Rsync filter rules merged on the receiver during deploy sync.
+# "protect" prevents --delete from removing server-only files.
+# New/changed files under deploy/ still sync FROM the MacBook TO the server.
+# Do NOT use --delete-excluded with this sync.
+
+protect .env
+protect .env.*
+protect .env.production
+protect .env.local
+protect .env.*.local
+protect .initial-admin
+protect .turn-secret
+protect .deploy-ssh.local
+protect .deploy-email-production.local
+protect deploy/
+protect deploy/**
+protect deploy/.running-app-image.json
+protect deploy/.running-app-image.json.*
+protect backups/
+protect /var/

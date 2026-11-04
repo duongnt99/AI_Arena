@@ -1,0 +1,24 @@
+{
+  "name": "AI Arena Viet Nam 2026",
+  "short_name": "AI Arena",
+  "description": "Cuộc thi AI Arena Viet Nam — prompting với Gemini và Google AI Studio.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fffaf8",
+  "theme_color": "#4285f4",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/ai-arena.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/ai-arena.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
