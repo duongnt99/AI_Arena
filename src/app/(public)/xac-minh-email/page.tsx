@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/form";
 import { ResendVerificationForm } from "@/components/forms/resend-verification-form";
+import { createCaptchaChallenge } from "@/lib/captcha";
 import { verifyEmailWithToken } from "@/server/services/auth-token-service";
 
 export const metadata: Metadata = { title: "Xác minh email" };
@@ -13,6 +14,7 @@ type PageProps = {
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
   const defaultEmail = params.email ? decodeURIComponent(params.email) : "";
+  const captcha = createCaptchaChallenge();
 
   if (params.token) {
     const result = await verifyEmailWithToken(params.token);
@@ -34,7 +36,7 @@ export default async function Page({ searchParams }: PageProps) {
           <p className="mt-4 text-sm">
             <Link href="/dang-nhap" className="underline">Đi tới trang đăng nhập</Link>
           </p>
-          {!result.ok ? <ResendVerificationForm defaultEmail={defaultEmail} /> : null}
+          {!result.ok ? <ResendVerificationForm defaultEmail={defaultEmail} captcha={captcha} /> : null}
         </Card>
       </div>
     );
@@ -56,7 +58,7 @@ export default async function Page({ searchParams }: PageProps) {
             Đăng ký thành công nhưng hệ thống chưa gửi được email xác minh. Vui lòng thử gửi lại bên dưới.
           </p>
         )}
-        <ResendVerificationForm defaultEmail={defaultEmail} />
+        <ResendVerificationForm defaultEmail={defaultEmail} captcha={captcha} />
       </Card>
     </div>
   );

@@ -14,6 +14,7 @@ const envSchema = z.object({
   ADMIN_SEED_EMAIL: z.string().optional(),
   ADMIN_SEED_PASSWORD: z.string().optional(),
   SEED_PASSWORD: z.string().optional(),
+  TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
   CAPTCHA_ENABLED: z.string().optional(),
   WEBRTC_STUN_URLS: z.string().default("stun:stun.l.google.com:19302"),

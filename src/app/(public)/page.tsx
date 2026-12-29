@@ -1,4 +1,5 @@
 import { LandingBackground } from "@/components/public/landing/landing-background";
+import { LandingChampionStory } from "@/components/public/landing/landing-champion-story";
 import {
   LandingFinalSection,
   type LandingCriterion,
@@ -112,6 +113,7 @@ export default async function HomePage() {
       <div className="relative z-10">
         <LandingHero introductionText={settings?.fullDescription} />
         <LandingLivestream />
+        <LandingChampionStory />
         <LandingTimeline items={timeline} />
         <LandingTopFinalistsSection
           items={finalistItems}

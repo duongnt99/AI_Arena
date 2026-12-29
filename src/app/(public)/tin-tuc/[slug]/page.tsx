@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/db/prisma";
 import { getProductionCompetition } from "@/server/services/competition-service";
 import { FormattedText } from "@/components/public/formatted-text";
+import { AivortexSingaporePage } from "@/components/public/tin-tuc/aivortex-singapore-page";
 import { ParticipantGuidePage } from "@/components/public/tin-tuc/participant-guide-page";
+import { AIVORTEX_PHOTOS, AIVORTEX_STORY, AIVORTEX_STORY_SLUG } from "@/config/aivortex-singapore";
 import { Card } from "@/components/ui/form";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -17,6 +19,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         "Hướng dẫn từng bước cho thí sinh AI Arena Viet Nam 2026: đăng nhập, hoàn thiện hồ sơ, đăng ký đội và nộp bài Audition.",
     };
   }
+  if (slug === AIVORTEX_STORY_SLUG) {
+    return {
+      title: AIVORTEX_STORY.title,
+      description: AIVORTEX_STORY.lead,
+      openGraph: {
+        type: "article",
+        title: AIVORTEX_STORY.title,
+        description: AIVORTEX_STORY.lead,
+        images: [AIVORTEX_PHOTOS.lobby.src],
+      },
+    };
+  }
   return { title: slug };
 }
 
@@ -24,6 +38,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const { slug } = await params;
   if (slug === PARTICIPANT_GUIDE_SLUG) {
     return <ParticipantGuidePage />;
+  }
+  if (slug === AIVORTEX_STORY_SLUG) {
+    return <AivortexSingaporePage />;
   }
 
   const competition = await getProductionCompetition();

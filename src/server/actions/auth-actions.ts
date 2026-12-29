@@ -23,8 +23,13 @@ import {
 } from "@/server/domain/auth-password";
 import { requireUser } from "@/lib/auth/guards";
 import { prisma } from "@/lib/db/prisma";
+import { getClientIp } from "@/lib/client-ip";
+import { verifyCaptchaSubmission } from "@/lib/captcha";
 
 export async function registerAction(formData: FormData) {
+  const captcha = await verifyCaptchaSubmission(formData);
+  if (!captcha.ok) return { ok: false as const, message: captcha.message };
+
   const parsed = registrationCredentialsSchema.safeParse({
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
@@ -33,7 +38,12 @@ export async function registerAction(formData: FormData) {
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." };
   }
-  const result = await registerAccount({ email: parsed.data.email, password: parsed.data.password });
+  const ip = await getClientIp();
+  const result = await registerAccount({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    ip,
+  });
   if (!result.ok) return result;
   const email = encodeURIComponent(parsed.data.email);
   const sent = result.emailSent ? "1" : "0";
@@ -41,6 +51,9 @@ export async function registerAction(formData: FormData) {
 }
 
 export async function loginAction(formData: FormData) {
+  const captcha = await verifyCaptchaSubmission(formData);
+  if (!captcha.ok) return { ok: false as const, message: captcha.message };
+
   const email = normalizeEmail(String(formData.get("email") ?? ""));
   const user = await prisma.user.findUnique({ where: { emailNormalized: email } });
   if (user?.status === "PENDING_VERIFICATION") {
@@ -77,11 +90,15 @@ export async function logoutAction() {
 }
 
 export async function forgotPasswordAction(formData: FormData) {
+  const captcha = await verifyCaptchaSubmission(formData);
+  if (!captcha.ok) return { ok: false as const, message: captcha.message };
+
   const parsed = forgotPasswordSchema.safeParse({ email: String(formData.get("email") ?? "") });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." };
   }
-  const result = await requestPasswordReset(parsed.data.email);
+  const ip = await getClientIp();
+  const result = await requestPasswordReset(parsed.data.email, ip);
   return { ok: result.ok, message: result.message };
 }
 
@@ -100,11 +117,15 @@ export async function resetPasswordAction(formData: FormData) {
 }
 
 export async function resendVerificationAction(formData: FormData) {
+  const captcha = await verifyCaptchaSubmission(formData);
+  if (!captcha.ok) return { ok: false as const, message: captcha.message };
+
   const parsed = resendVerificationSchema.safeParse({ email: String(formData.get("email") ?? "") });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ." };
   }
-  return resendVerificationEmail(parsed.data.email);
+  const ip = await getClientIp();
+  return resendVerificationEmail(parsed.data.email, ip);
 }
 
 export async function changePasswordAction(formData: FormData) {

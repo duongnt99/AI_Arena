@@ -8,6 +8,7 @@ import { writeAuditLog } from "@/lib/audit";
 import { loadSessionRoles } from "@/lib/auth/session-roles";
 import { isJwtIssuedBeforePasswordChange } from "@/server/domain/session-revocation";
 import { getEnv } from "@/config/env";
+import { getClientIp } from "@/lib/client-ip";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: getEnv().AUTH_SECRET,
@@ -27,6 +28,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = normalizeEmail(String(credentials?.email ?? ""));
         const password = normalizePasswordInput(String(credentials?.password ?? ""));
         if (!email || !password) return null;
+        const ip = await getClientIp();
+        const ipLimit = await consumeRateLimit(`login-ip:${ip}`, 40, 15 * 60 * 1000);
+        if (!ipLimit.ok) return null;
         const limit = await consumeRateLimit(`login:${email}`);
         if (!limit.ok) return null;
         const user = await prisma.user.findUnique({

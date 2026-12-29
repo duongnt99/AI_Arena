@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { forgotPasswordAction } from "@/server/actions/auth-actions";
+import { CaptchaFields } from "@/components/forms/captcha-fields";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Card } from "@/components/ui/form";
 import { useFormStatus } from "react-dom";
+import type { CaptchaPublicConfig } from "@/lib/captcha";
 
 function trimOnBlur(event: React.FocusEvent<HTMLInputElement>) {
   event.currentTarget.value = event.currentTarget.value.trim();
@@ -20,7 +22,7 @@ function SubmitButton() {
   );
 }
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ captcha }: { captcha: CaptchaPublicConfig }) {
   const [message, setMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -53,6 +55,7 @@ export function ForgotPasswordForm() {
             onBlur={trimOnBlur}
           />
         </div>
+        <CaptchaFields captcha={captcha} />
         {message ? (
           <p className={`text-sm ${success ? "text-emerald-700" : "text-red-700"}`}>{message}</p>
         ) : null}

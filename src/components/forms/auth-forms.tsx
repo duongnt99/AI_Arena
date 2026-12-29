@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { loginAction, registerAction } from "@/server/actions/auth-actions";
 import { PasswordField } from "@/components/forms/password-fields";
+import { CaptchaFields } from "@/components/forms/captcha-fields";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Card } from "@/components/ui/form";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
+import type { CaptchaPublicConfig } from "@/lib/captcha";
 
 function trimOnBlur(event: React.FocusEvent<HTMLInputElement>) {
   event.currentTarget.value = event.currentTarget.value.trim();
@@ -17,7 +19,7 @@ function AuthSubmitButton({ label, pendingLabel }: { label: string; pendingLabel
   return <Button type="submit" className="w-full" disabled={pending}>{pending ? pendingLabel : label}</Button>;
 }
 
-export function RegisterForm() {
+export function RegisterForm({ captcha }: { captcha: CaptchaPublicConfig }) {
   const [message, setMessage] = useState<string | null>(null);
   return (
     <Card className="mx-auto max-w-md">
@@ -58,6 +60,7 @@ export function RegisterForm() {
           autoComplete="new-password"
           minLength={10}
         />
+        <CaptchaFields captcha={captcha} />
         {message ? <p className="text-sm text-red-700">{message}</p> : null}
         <AuthSubmitButton label="Đăng ký" pendingLabel="Đang đăng ký…" />
       </form>
@@ -72,10 +75,12 @@ export function LoginForm({
   from = "",
   registered = false,
   reset = false,
+  captcha,
 }: {
   from?: string;
   registered?: boolean;
   reset?: boolean;
+  captcha: CaptchaPublicConfig;
 }) {
   const [message, setMessage] = useState<string | null>(null);
   return (
@@ -120,6 +125,7 @@ export function LoginForm({
           label="Mật khẩu"
           autoComplete="current-password"
         />
+        <CaptchaFields captcha={captcha} />
         {message ? <p className="text-sm text-red-700">{message}</p> : null}
         <AuthSubmitButton label="Đăng nhập" pendingLabel="Đang đăng nhập…" />
       </form>

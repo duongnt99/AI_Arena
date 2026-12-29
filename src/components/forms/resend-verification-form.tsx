@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { resendVerificationAction } from "@/server/actions/auth-actions";
+import { CaptchaFields } from "@/components/forms/captcha-fields";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/form";
 import { useFormStatus } from "react-dom";
+import type { CaptchaPublicConfig } from "@/lib/captcha";
 
 function trimOnBlur(event: React.FocusEvent<HTMLInputElement>) {
   event.currentTarget.value = event.currentTarget.value.trim();
@@ -20,7 +22,13 @@ function SubmitButton() {
   );
 }
 
-export function ResendVerificationForm({ defaultEmail = "" }: { defaultEmail?: string }) {
+export function ResendVerificationForm({
+  defaultEmail = "",
+  captcha,
+}: {
+  defaultEmail?: string;
+  captcha: CaptchaPublicConfig;
+}) {
   const [message, setMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -49,6 +57,7 @@ export function ResendVerificationForm({ defaultEmail = "" }: { defaultEmail?: s
           onBlur={trimOnBlur}
         />
       </div>
+      <CaptchaFields captcha={captcha} />
       {message ? (
         <p className={`text-sm ${success ? "text-emerald-700" : "text-red-700"}`}>{message}</p>
       ) : null}

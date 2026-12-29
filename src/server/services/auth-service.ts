@@ -7,11 +7,22 @@ import type { Role as AppRole } from "@/server/domain/permissions";
 import { sendVerificationEmail } from "@/server/services/auth-email-service";
 import { createVerificationToken } from "@/server/services/auth-token-service";
 
+const IP_REGISTER_MAX = 5;
+const IP_PASSWORD_RESET_MAX = 5;
+const IP_VERIFY_RESEND_MAX = 5;
+const IP_WINDOW_MS = 15 * 60 * 1000;
+
 export async function registerAccount(params: {
   email: string;
   password: string;
+  ip?: string | null;
 }) {
   const email = normalizeEmail(params.email);
+  const ip = params.ip?.trim() || "unknown";
+  const ipLimit = await consumeRateLimit(`register-ip:${ip}`, IP_REGISTER_MAX, IP_WINDOW_MS);
+  if (!ipLimit.ok) {
+    return { ok: false as const, message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau." };
+  }
   const limit = await consumeRateLimit(`register:${email}`);
   if (!limit.ok) {
     return { ok: false as const, message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau." };
@@ -62,8 +73,13 @@ export async function registerAccount(params: {
   };
 }
 
-export async function requestPasswordReset(email: string) {
+export async function requestPasswordReset(email: string, ip?: string | null) {
   const normalized = normalizeEmail(email);
+  const clientIp = ip?.trim() || "unknown";
+  const ipLimit = await consumeRateLimit(`password-reset-ip:${clientIp}`, IP_PASSWORD_RESET_MAX, IP_WINDOW_MS);
+  if (!ipLimit.ok) {
+    return { ok: true as const, message: "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu." };
+  }
   const limit = await consumeRateLimit(`password-reset:${normalized}`);
   if (!limit.ok) {
     return { ok: true as const, message: "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu." };
@@ -92,8 +108,13 @@ export async function requestPasswordReset(email: string) {
   return { ok: true as const, message: "Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu." };
 }
 
-export async function resendVerificationEmail(email: string) {
+export async function resendVerificationEmail(email: string, ip?: string | null) {
   const normalized = normalizeEmail(email);
+  const clientIp = ip?.trim() || "unknown";
+  const ipLimit = await consumeRateLimit(`verify-resend-ip:${clientIp}`, IP_VERIFY_RESEND_MAX, IP_WINDOW_MS);
+  if (!ipLimit.ok) {
+    return { ok: false as const, message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau." };
+  }
   const limit = await consumeRateLimit(`verify-resend:${normalized}`);
   if (!limit.ok) {
     return { ok: false as const, message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau." };
